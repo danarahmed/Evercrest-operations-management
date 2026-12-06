@@ -555,7 +555,10 @@ Each truck is compared: **Match**, **MT differs**, **Amount differs**, or **No s
 
 ![The comparison](img/cs-11-compare.jpg)
 
-**In the job's profit.** The Overview's profit is shown by kind of cost, one line per account, so customs never hides inside "costs":
+**In the job's profit.** The Overview's **Profitability** has two parts:
+
+- **Expected, from the trips** — live: what the trips will bring from the customer, what carriers and fees cost, customs, and the expected margin with its %. Use this while the job runs.
+- **In the books so far** — only what has really happened, by kind of cost (one line per account), so customs never hides inside "costs". Revenue appears here only when the customer is invoiced (step 5), so a running job looks like a loss here until then.
 
 ![Profit by kind of cost](img/cs-12-profit-breakdown.jpg)
 
@@ -955,7 +958,7 @@ The side menu is a strip of icons; move the mouse onto it to open it, or pin it 
 | A claim was paid from the wrong box | Claim page → Payments → "Reverse" with the reason. The money is back in the box and the claim opens again for that amount. |
 | The site's figures differ | The comparison shows each difference. Approve what the system owes; follow up the difference with the site's employee. |
 | An approval was rejected | Nothing happened. Correct the request and send it again. |
-| The old "Settle this trip" button in the Settlement and billing box | From the first draft. A claimed trip cannot be settled that way, and a trip settled that way cannot be claimed. Use claims for all jobs with a rule card. |
+| The old "Settle this trip" / "Invoice the customer" box | From the first draft. It is no longer shown on jobs with a rule card: claims pay the carriers, and invoicing from the rule card comes with step 5. |
 
 ---
 

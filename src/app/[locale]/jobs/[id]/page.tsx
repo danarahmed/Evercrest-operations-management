@@ -95,8 +95,30 @@ export default async function JobPage({ params, searchParams }: { params: Promis
   const toComplete = w.blockers.filter((b) => b.blocks === "completed");
   const toClose = w.blockers.filter((b) => b.blocks === "financially_closed");
 
+  // Expected from the trips (live, every trip of the job), next to what the books hold so far.
+  const expected = showMoney && transport && (tab === "overview" || tab === "money") ? (await jobTripsLive(db, actor, parseTripFilters({}, id))).totals : [];
   const profitCard = showMoney && (
     <Card title={t("profit")} icon="trendingUp" flush>
+      {expected.length > 0 && (
+        <div className="table-wrap"><table className="dense">
+          <tbody>
+            <tr className="row-group"><td colSpan={2}><strong>{t("expectedTitle")}</strong> <span className="muted small">· {t("expectedHelp")}</span></td></tr>
+            {expected.map((e) => {
+              const margin = Number(e.customerTotal) ? ((Number(e.margin) / Number(e.customerTotal)) * 100).toFixed(1) : null;
+              return (
+                <Fragment key={`x${e.currency}`}>
+                  <tr><td>{t("expectedRevenue", { currency: e.currency })}{e.priceTbd > 0 && <span className="warn small"> · {t("expectedPriceTbd", { count: e.priceTbd })}</span>}</td><td className="num">{m(e.customerTotal, e.currency)}</td></tr>
+                  <tr><td>{t("expectedCarriersFees")}</td><td className="num">−{m(String(Number(e.cost) - Number(e.customs ?? "0")), e.currency)}</td></tr>
+                  {e.customs && e.customs !== "0" && <tr><td>{t("expectedCustoms")}</td><td className="num">−{m(e.customs, e.currency)}</td></tr>}
+                  <tr className="net"><td><strong>{t("expectedMargin")}</strong>{margin && <span className="muted small"> · {t("marginPct", { pct: margin })}</span>}{e.estimatedTrips > 0 && <span className="muted small"> · {t("expectedEstimated", { count: e.estimatedTrips })}</span>}</td>
+                    <td className={`num ${e.margin.startsWith("-") ? "neg" : "money-pos"}`}><strong>{m(e.margin, e.currency)}</strong></td></tr>
+                </Fragment>
+              );
+            })}
+            <tr className="row-group"><td colSpan={2}><strong>{t("booksTitle")}</strong> <span className="muted small">· {t("booksHelp")}</span></td></tr>
+          </tbody>
+        </table></div>
+      )}
       {w.profitability!.length === 0 ? <EmptyState icon="chart" title={t("noMoney")} /> : (
         <div className="table-wrap"><table className="dense">
           <tbody>{w.profitability!.map((p) => (
@@ -222,7 +244,8 @@ export default async function JobPage({ params, searchParams }: { params: Promis
           {(tripParam === "new" || detail) && (
             <TripDialog locale={locale} jobId={w.job.id} detail={detail} closeHref={`${base}?tab=trips`} options={options} routes={card?.routes ?? []} advancesEnabled={caps.includes("advances")} canEdit={open && can(actor, "trips.manage") && !detail?.line?.claim} />
           )}
-          <SettlementSection locale={locale} jobId={w.job.id} trips={w.trips} canSettle={can(actor, "settlements.create")} canBill={can(actor, "billing.create") && caps.includes("billing")} />
+          {/* The first draft's per-trip settlement and price-list invoice: only on old jobs without a rule card (claims replace it; invoicing from the rule card comes with step 5). */}
+          {!card?.terms.length && <SettlementSection locale={locale} jobId={w.job.id} trips={w.trips} canSettle={can(actor, "settlements.create")} canBill={can(actor, "billing.create") && caps.includes("billing")} />}
         </>
       )}
 

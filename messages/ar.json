@@ -203,7 +203,17 @@
     "saveTeam": "حفظ",
     "teamHelp": "من يعمل على هذا العمل. المسؤول الرئيسي يقوده والفريق يساعد. وجود الشخص على العمل لا يعطيه صلاحيات إضافية: ما يستطيع فعله يحدده دوره.",
     "marginPct": "الهامش {pct}%",
-    "tabCustoms": "الجمارك"
+    "tabCustoms": "الجمارك",
+    "expectedTitle": "المتوقع، من الرحلات",
+    "expectedHelp": "مباشر: ما ستجلبه الرحلات وتكلّفه عند الفوترة والدفع",
+    "expectedRevenue": "يُفوتر للزبون ({currency})",
+    "expectedPriceTbd": "{count} رحلة سعر الزبون فيها لم يُحدد",
+    "expectedCarriersFees": "الناقلون والرسوم",
+    "expectedCustoms": "الجمارك",
+    "expectedMargin": "الهامش المتوقع",
+    "expectedEstimated": "{count} رحلة ما زالت تقديرية",
+    "booksTitle": "في الدفاتر حتى الآن",
+    "booksHelp": "ما حدث فعلاً فقط: يظهر الإيراد عند فوترة الزبون (الخطوة 5)"
   },
   "Codes": {
     "transport_awaiting_loading": "بانتظار تحميل {trip}",

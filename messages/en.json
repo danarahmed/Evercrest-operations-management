@@ -203,7 +203,17 @@
     "saveTeam": "Save",
     "teamHelp": "Who works on this job. The main responsible person leads it; the team helps. Being on a job gives no extra rights: what each person may do comes from their role.",
     "marginPct": "margin {pct}%",
-    "tabCustoms": "Customs"
+    "tabCustoms": "Customs",
+    "expectedTitle": "Expected, from the trips",
+    "expectedHelp": "live: what the trips will bring and cost once billed and paid",
+    "expectedRevenue": "Billed to the customer ({currency})",
+    "expectedPriceTbd": "{count, plural, one {# trip} other {# trips}} with the customer price to decide",
+    "expectedCarriersFees": "Carriers and fees",
+    "expectedCustoms": "Customs",
+    "expectedMargin": "Expected margin",
+    "expectedEstimated": "{count, plural, one {# trip} other {# trips}} still estimated",
+    "booksTitle": "In the books so far",
+    "booksHelp": "only what has really happened: revenue appears when the customer is invoiced (step 5)"
   },
   "Codes": {
     "transport_awaiting_loading": "Waiting for loading of {trip}",

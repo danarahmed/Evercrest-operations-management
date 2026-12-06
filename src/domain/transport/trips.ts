@@ -1,7 +1,7 @@
 import { and, eq, inArray, ne } from "drizzle-orm";
 import { z } from "zod";
 import type { Db } from "@/db/client";
-import { businessPartners, catalogItems, claimItems, partnerRoles, trips, tripSettlements, trucks } from "@/db/schema";
+import { businessPartners, catalogItems, claimItems, jobTerms, partnerRoles, trips, tripSettlements, trucks } from "@/db/schema";
 import { defineCommand } from "@/server/command";
 import { Conflict, NotFound, ValidationError } from "@/server/errors";
 import { type Capability, type Job, registerCapabilityModule } from "../jobs/capabilities";
@@ -48,6 +48,16 @@ export async function findOrCreateTruck(tx: Db, companyId: string, plate: string
  * Start a trip with whatever is known. Minimum: job, driver (existing or just a
  * name) and truck plate. Transporter is optional (direct driver).
  */
+/**
+ * The first draft's way of entering trips (create, then record loading and discharge, each in any unit) is kept
+ * only for old jobs without a rule card. A job with a rule card is entered with the trip form, the sheet import or
+ * the entry grid, always in the job's unit (owner, 2026-12): litres or kilos would otherwise be read as MT.
+ */
+async function refuseOnRuleCardJob(tx: Db, jobId: string) {
+  const [terms] = await tx.select({ id: jobTerms.id }).from(jobTerms).where(eq(jobTerms.jobId, jobId)).limit(1);
+  if (terms) throw new Conflict("This job has a rule card: enter and correct its trips with the trip form, the sheet import or the entry grid");
+}
+
 export const createTrip = defineCommand({
   name: "trips.create",
   permission: "trips.manage",
@@ -65,6 +75,7 @@ export const createTrip = defineCommand({
     })
     .refine((v) => !!v.driverId !== !!v.newDriverName, "Give either an existing driver or a new driver name"),
   async handler({ tx, actor, audit }, input) {
+    await refuseOnRuleCardJob(tx, input.jobId);
     const job = await getJob(tx, actor.companyId, input.jobId);
     if (!(job.capabilities as Capability[]).includes("transportation"))
       throw new ValidationError("Transportation is not enabled for this job");
@@ -139,6 +150,7 @@ export const recordLoading = defineCommand({
   input: z.object({ tripId: uuid, loadingDate: isoDate, loadedQty: positiveQty, loadedUnit: z.string(), reason: z.string().optional() }),
   async handler({ tx, actor, audit }, { tripId, loadingDate, loadedQty, loadedUnit, reason }) {
     const trip = await getTrip(tx, actor.companyId, tripId);
+    await refuseOnRuleCardJob(tx, trip.jobId);
     if (trip.status === "cancelled" || trip.status === "discharged") throw new Conflict(`Trip is ${trip.status}`);
     if (trip.status === "loaded" && !reason) throw new ValidationError("A reason is required to correct loading");
     if (await isSettled(tx, tripId)) throw new Conflict("Trip is settled; reverse the settlement before correcting the loading");
@@ -156,6 +168,7 @@ export const recordDischarge = defineCommand({
   input: z.object({ tripId: uuid, dischargeDate: isoDate, dischargedQty: amountString, dischargedUnit: z.string(), reason: z.string().optional() }),
   async handler({ tx, actor, audit }, { tripId, dischargeDate, dischargedQty, dischargedUnit, reason }) {
     const trip = await getTrip(tx, actor.companyId, tripId);
+    await refuseOnRuleCardJob(tx, trip.jobId);
     if (trip.status === "planned") throw new ValidationError("Record the loading before the discharge");
     if (trip.status === "cancelled") throw new Conflict("Trip is cancelled");
     if (trip.status === "discharged" && !reason) throw new ValidationError("A reason is required to correct the discharge");

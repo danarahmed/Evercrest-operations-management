@@ -18,7 +18,7 @@ import { createCatalogItem } from "@/domain/masterdata/catalog";
 import { defineRate } from "@/domain/transport/rates";
 import { defineFeeType, setTerms } from "@/domain/transport/terms";
 import { defineDeductionType } from "@/domain/transport/deductions";
-import { createTrip, recordDischarge, recordLoading } from "@/domain/transport/trips";
+import { saveTrip } from "@/domain/transport/trip-edit";
 import { createWorkOrder } from "@/domain/field/work-orders";
 import { recordDelivery } from "@/domain/supply/deliveries";
 import { assignRole, createUser } from "@/domain/org/commands";
@@ -78,12 +78,10 @@ for (const [name, amount, basis, deduct] of [["Visa", "50", "per_trip", true], [
 }
 // A kind of deduction the company keeps from carriers as its income (ticked on the trips that have it).
 await run(defineDeductionType, { name: "Claim handling", defaultAmount: "25", defaultCurrency: "USD" });
-const t1 = await run<{ id: string }>(createTrip, { jobId: job.id, newDriverName: "Ahmed Karim", truckPlate: "12 B 34567", transporterId: zagros, productId: diesel });
-await run(recordLoading, { tripId: t1.id, loadingDate: d(9), loadedQty: "30", loadedUnit: "MT" });
-await run(recordDischarge, { tripId: t1.id, dischargeDate: d(7), dischargedQty: "29750", dischargedUnit: "KG" });
+// Two sample trips entered the way the screens do (the trip form), always in the job's unit (MT).
+const t1 = await run<{ id: string }>(saveTrip, { jobId: job.id, manifestNo: "MF-1001", driverName: "Ahmed Karim", plate: "12 B 34567", transporterId: zagros, loadingDate: d(9), loadedQty: "30", dischargeDate: d(7), dischargedQty: "29.75" });
 await run(recordDocument, { documentTypeId: manifest, entityType: "trip", entityId: t1.id, reference: "MF-1001" });
-const t2 = await run<{ id: string }>(createTrip, { jobId: job.id, newDriverName: "Karwan Ali", truckPlate: "21 A 99881", productId: diesel });
-await run(recordLoading, { tripId: t2.id, loadingDate: d(6), loadedQty: "36000", loadedUnit: "L" });
+const t2 = await run<{ id: string }>(saveTrip, { jobId: job.id, manifestNo: "MF-1002", driverName: "Karwan Ali", plate: "21 A 99881", loadingDate: d(6), loadedQty: "30.5" });
 await run(recordPayment, { direction: "out", purpose: "advance", moneyAccountId: usd, amount: "200", currency: "USD", paymentDate: d(9), method: "cash", tripId: t1.id });
 await run(recordPayment, { direction: "out", purpose: "advance", moneyAccountId: iqd, amount: "250000", currency: "IQD", paymentDate: d(6), method: "cash", tripId: t2.id });
 await run(createInvoice, { kind: "sales", partnerId: northOil, currency: "USD", invoiceDate: d(7), dueDate: d(2), lines: [{ description: "Site support", quantity: "1", unitPrice: "3000", accountId: acc["4000"], jobId: job.id }] });

@@ -90,6 +90,7 @@ export default async function Setup({ params, searchParams }: { params: Promise<
         <label>{t("feePaidBy")}<select name="paidBy" defaultValue={ft?.paidBy ?? "company"}><option value="company">{t("feePaidByCompany")}</option><option value="customer">{t("feePaidByCustomer")}</option></select></label>
         <label>{t("feeAccount")} <span className="hint">{t("feeAccountHint")}</span><select name="expenseAccountId" defaultValue={ft?.expenseAccountId ?? ""}><option value="">{t("feeAccountShared")}</option>{d.expenseAccounts.map((a) => <option key={a.id} value={a.id}>{a.code} · {a.name}</option>)}</select></label>
       </div>
+      {ft ? <label className="check"><input type="checkbox" name="active" defaultChecked={ft.active} />{t("feeActive")}</label> : <input type="hidden" name="active" value="on" />}
       <fieldset className="checks"><legend>{t("feeCarriedBy")}</legend>
         <label className="check"><input type="checkbox" name="deductFromCarrier" defaultChecked={ft?.deductFromCarrier} />{t("feeDeduct")}</label>
         <label className="check"><input type="checkbox" name="billedToCustomer" defaultChecked={ft?.billedToCustomer} />{t("feeBilled")}</label>
@@ -461,7 +462,7 @@ export default async function Setup({ params, searchParams }: { params: Promise<
                   <thead><tr><th>{f("name")}</th><th className="num">{t("feeUsualAmount")}</th><th>{t("feePaidBy")}</th><th>{t("feeCarriedBy")}</th><th>{t("feeAccount")}</th><th /></tr></thead>
                   <tbody>{d.feeTypes.map((ft) => (
                     <tr key={ft.id} className={ft.active ? "" : "muted"}>
-                      <td className="cell-title">{ft.name}</td>
+                      <td className="cell-title">{ft.name}{!ft.active && <span className="muted small"> · {t("deductionInactive")}</span>}</td>
                       <td className="num">{ft.defaultAmount ? <>{formatMoney(ft.defaultAmount, ft.defaultCurrency ?? "USD", locale)} <span className="muted small">{ft.defaultBasis === "per_trip" ? t("feePerTripShort") : t("feePerTonShort")}</span></> : <span className="muted">—</span>}</td>
                       <td>{ft.paidBy === "customer" ? <Badge tone="info">{t("feePaidByCustomer")}</Badge> : <Badge>{t("feePaidByCompany")}</Badge>}</td>
                       <td className="wrap"><div className="chips">

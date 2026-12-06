@@ -610,7 +610,7 @@
     "feeCarriedCompany": "تكلفة الشركة",
     "feeCarriedCarrier": "من الناقل",
     "feeCarriedCustomer": "على الزبون",
-    "feeActive": "مستخدم",
+    "feeActive": "قيد الاستخدام (ألغِ التحديد لإيقاف عرضه على الرحلات؛ الرحلات التي عليها تحتفظ به)",
     "feePerTripShort": "/ رحلة",
     "feePerTonShort": "/ طن",
     "deductionTypesTitle": "أنواع الخصومات التي تحتفظ بها الشركة",

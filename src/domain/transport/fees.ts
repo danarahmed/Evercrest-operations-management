@@ -42,6 +42,7 @@ export type FeeChoice = z.infer<typeof feeChoice>;
 async function feeRow(tx: Db, companyId: string, trip: typeof trips.$inferSelect, choice: FeeChoice) {
   const [ft] = await tx.select().from(feeTypes).where(and(eq(feeTypes.id, choice.feeTypeId), eq(feeTypes.companyId, companyId)));
   if (!ft) throw new NotFound("fee_type", choice.feeTypeId);
+  if (!ft.active) throw new ValidationError(`${ft.name} is no longer in use; switch it back on in Setup to add it to a trip`);
   const rate = choice.amount ?? ft.defaultAmount;
   if (rate === null || rate === undefined) throw new ValidationError(`${ft.name} has no usual amount; type the amount`);
   if (dec(rate).lt(0)) throw new ValidationError("A fee cannot be negative");

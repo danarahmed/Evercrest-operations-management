@@ -125,7 +125,7 @@ export async function formOptions(db: Db, actor: Actor) {
       .innerJoin(partnerRoles, and(eq(partnerRoles.partnerId, businessPartners.id), eq(partnerRoles.role, role)))
       .where(and(eq(businessPartners.companyId, actor.companyId), eq(businessPartners.active, true)))
       .orderBy(businessPartners.name);
-  return {
+  const o = {
     drivers: await partnersWith("driver"),
     transporters: await partnersWith("transporter"),
     customers: await partnersWith("customer"),
@@ -150,10 +150,13 @@ export async function formOptions(db: Db, actor: Actor) {
       .orderBy(accounts.code),
     users: await db.select({ id: users.id, name: users.displayName }).from(users).where(and(eq(users.companyId, actor.companyId), eq(users.active, true))).orderBy(users.displayName),
     /** The kinds of fees operations tick on a trip (set up in Setup → Accounting & money). */
-    feeTypes: await db.select({ id: feeTypes.id, name: feeTypes.name, defaultAmount: feeTypes.defaultAmount, defaultCurrency: feeTypes.defaultCurrency, defaultBasis: feeTypes.defaultBasis, paidBy: feeTypes.paidBy, deductFromCarrier: feeTypes.deductFromCarrier, billedToCustomer: feeTypes.billedToCustomer }).from(feeTypes).where(and(eq(feeTypes.companyId, actor.companyId), eq(feeTypes.active, true))).orderBy(feeTypes.name),
+    /** Every kind of fee, also those no longer in use (a trip keeps the fees it already has); forms offer the ones in use. */
+    allFeeTypes: await db.select({ id: feeTypes.id, name: feeTypes.name, defaultAmount: feeTypes.defaultAmount, defaultCurrency: feeTypes.defaultCurrency, defaultBasis: feeTypes.defaultBasis, paidBy: feeTypes.paidBy, deductFromCarrier: feeTypes.deductFromCarrier, billedToCustomer: feeTypes.billedToCustomer, active: feeTypes.active }).from(feeTypes).where(eq(feeTypes.companyId, actor.companyId)).orderBy(feeTypes.name),
     /** The kinds of deduction the company keeps as income, ticked on a trip. */
-    deductionTypes: await db.select({ id: deductionTypes.id, name: deductionTypes.name, defaultAmount: deductionTypes.defaultAmount, defaultCurrency: deductionTypes.defaultCurrency }).from(deductionTypes).where(and(eq(deductionTypes.companyId, actor.companyId), eq(deductionTypes.active, true))).orderBy(deductionTypes.name),
+    allDeductionTypes: await db.select({ id: deductionTypes.id, name: deductionTypes.name, defaultAmount: deductionTypes.defaultAmount, defaultCurrency: deductionTypes.defaultCurrency, active: deductionTypes.active }).from(deductionTypes).where(eq(deductionTypes.companyId, actor.companyId)).orderBy(deductionTypes.name),
   };
+  // The kinds offered on new entries: only those in use.
+  return { ...o, feeTypes: o.allFeeTypes.filter((x) => x.active), deductionTypes: o.allDeductionTypes.filter((x) => x.active) };
 }
 export type FormOptions = Awaited<ReturnType<typeof formOptions>>;
 

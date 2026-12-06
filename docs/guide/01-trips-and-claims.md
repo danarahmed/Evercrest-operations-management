@@ -301,6 +301,7 @@ Each kind of fee (visa, insurance, guarantee, entry slip, declaration, border co
 | **Taken back from the carrier** | The carrier gives it back: it comes off the carrier's pay in the claim. |
 | **Usually on the customer's invoice** | The starting point for jobs. Each job decides on its rule card which fees go on the customer's invoice, from a date (6.4). |
 | **Account in the books** | Optional. Empty = the shared "Trip fees" account (5300 Permits and fees). Give a fee its own account only if the accountant wants it reported apart. |
+| **In use** | On **Edit**. Untick it for a kind you no longer use: it is no longer offered on trips, but the trips that already have it keep it, with its history and books. Tick it again to bring it back. |
 
 Who carries the fee in the end:
 

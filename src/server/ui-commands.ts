@@ -10,7 +10,7 @@ import { createInvoice } from "@/domain/finance/invoices";
 import { recordPayment, reversePayment } from "@/domain/finance/payments";
 import { changeJobStatus, createJob } from "@/domain/jobs/commands";
 import { createPartner } from "@/domain/masterdata/partners";
-import { cancelTrip, createTrip, recordDischarge, recordLoading } from "@/domain/transport/trips";
+import { cancelTrip } from "@/domain/transport/trips";
 import { assignRole, createUser, defineRole, inviteUser, setUserActive } from "@/domain/org/commands";
 import { sendInvitation } from "./invites";
 import { createAccount, deleteAccount, postJournalEntry, reverseJournalEntry, setPeriodStatus, updateAccount } from "@/domain/accounting/ledger";
@@ -101,15 +101,12 @@ export const UI_COMMANDS: Record<string, { command: Command<any, any>; prepare?:
   "jobs.set_team": { command: setJobTeam, prepare: async (_d, _a, i) => ({ ...i, memberUserIds: i.memberUserIds ?? [] }) },
   "jobs.change_status": { command: changeJobStatus },
   "partners.create": { command: createPartner },
-  "trips.create": { command: createTrip },
-  "trips.record_loading": { command: recordLoading },
-  "trips.record_discharge": { command: recordDischarge },
   "trips.cancel": { command: cancelTrip },
   // The job's rule card. Checkboxes arrive as "on"; absent means false.
   "job_routes.define": { command: defineRoute },
   "route_prices.set": { command: setRoutePrice, prepare: async (_d, _a, i) => ({ ...i, routeId: i.routeId || null, routeName: i.routeId ? null : i.routeName || null }) },
   "job_terms.set": { command: setTerms },
-  "fee_types.define": { command: defineFeeType, prepare: async (_d, _a, i) => ({ ...i, id: i.id || undefined, deductFromCarrier: i.deductFromCarrier === "on", billedToCustomer: i.billedToCustomer === "on", active: i.active !== "off" }) },
+  "fee_types.define": { command: defineFeeType, prepare: async (_d, _a, i) => ({ ...i, id: i.id || undefined, deductFromCarrier: i.deductFromCarrier === "on", billedToCustomer: i.billedToCustomer === "on", active: i.active === "on" }) },
   "job_fees.set": { command: setJobFee, prepare: async (_d, _a, i) => ({ ...i, deductFromCarrier: i.deductFromCarrier === "on", billedToCustomer: i.billedToCustomer === "on" }) },
   "trip_imports.apply": { command: applyTripImport },
   // One screen per trip; an empty transporter field means "direct with the driver".

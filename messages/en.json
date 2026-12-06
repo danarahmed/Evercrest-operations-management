@@ -610,7 +610,7 @@
     "feeCarriedCompany": "company cost",
     "feeCarriedCarrier": "from carrier",
     "feeCarriedCustomer": "to customer",
-    "feeActive": "In use",
+    "feeActive": "In use (untick to stop offering it on trips; trips that have it keep it)",
     "feePerTripShort": "/ trip",
     "feePerTonShort": "/ ton",
     "deductionTypesTitle": "Kinds of deduction kept by the company",

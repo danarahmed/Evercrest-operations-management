@@ -46,6 +46,9 @@ export async function TripDialog({ locale, jobId, detail, closeHref, options, ro
     manifestNo: t("manifest"), routeId: t("route"), loadingDate: t("loadingDate"), loadedQty: t("loadedQty"), arrivalDate: t("arrivalDate"), dischargeDate: t("dischargeDate"), dischargedQty: t("dischargedQty"),
     driverId: t("driver"), transporterId: t("transporter"), truckId: t("plate"), plateText: t("plate"), carrierPriceOverride: t("priceOverride"), rewardOverride: t("rewardOverride"), transporterCut: t("transporterCut"), carrierDeduction: t("carrierDeduction"), notes: t("notes"), status: tr("state"),
   };
+  // Kinds in use, plus any kind no longer in use that this trip already has (it keeps it).
+  const feeKinds = options.allFeeTypes.filter((ft) => ft.active || detail?.fees.some((x) => x.feeTypeId === ft.id));
+  const dedKinds = options.allDeductionTypes.filter((dt) => dt.active || detail?.deductions.some((x) => x.deductionTypeId === dt.id));
   return (
     <OpenDialog title={trip ? <><span className="ltr">{trip.manifestNo ?? trip.tripNo}</span>{line && <> · {line.driver}</>}</> : t("newTrip")} closeHref={closeHref}>
       <div className="grid side">
@@ -87,13 +90,13 @@ export async function TripDialog({ locale, jobId, detail, closeHref, options, ro
                 </>)}
               </div>
             </fieldset>
-            {options.feeTypes.length > 0 && (
+            {feeKinds.length > 0 && (
               <fieldset disabled={locked}>
                 <legend>{t("feesLegend")}</legend>
                 <input type="hidden" name="feesShown" value="1" />
                 <p className="muted small !m-0 basis-full">{t("feesHelp")}</p>
                 <div className="fee-rows basis-full">
-                  {options.feeTypes.map((ft) => {
+                  {feeKinds.map((ft) => {
                     const has = detail?.fees.find((x) => x.feeTypeId === ft.id);
                     const payer = has?.paidBy ?? ft.paidBy;
                     return (
@@ -118,13 +121,13 @@ export async function TripDialog({ locale, jobId, detail, closeHref, options, ro
                 <p className="muted small !m-0 basis-full">{t("feePayerHelp")}</p>
               </fieldset>
             )}
-            {options.deductionTypes.length > 0 && (
+            {dedKinds.length > 0 && (
               <fieldset disabled={locked}>
                 <legend>{t("deductionsLegend")}</legend>
                 <input type="hidden" name="dedShown" value="1" />
                 <p className="muted small !m-0 basis-full">{t("deductionsHelp")}</p>
                 <div className="grid2 basis-full">
-                  {options.deductionTypes.map((dt) => {
+                  {dedKinds.map((dt) => {
                     const has = detail?.deductions.find((x) => x.deductionTypeId === dt.id);
                     return (
                       <div key={dt.id} className="flex items-end gap-2">
@@ -197,7 +200,7 @@ export async function TripDialog({ locale, jobId, detail, closeHref, options, ro
                 <div className="card-body stack" style={{ gap: 10 }}>
                   <p className="muted small !m-0">{t("noReceiptHelp")}</p>
                   <ActionForm approvalOnly command="trip_fees.receipt_waive" locale={locale} idempotencyKey={crypto.randomUUID()} submitLabel={t("waiverSubmit")} summary={t("noReceiptSummary", { trip: trip?.manifestNo ?? trip?.tripNo ?? "" })} variant="secondary">
-                    <label>{t("feeLabel")}<select name="tripFeeId">{detail.fees.filter((x) => x.paidBy === "carrier" && !x.receiptReceived && !x.receiptWaived).map((x) => <option key={x.id} value={x.id}>{options.feeTypes.find((ft) => ft.id === x.feeTypeId)?.name ?? "?"}</option>)}</select></label>
+                    <label>{t("feeLabel")}<select name="tripFeeId">{detail.fees.filter((x) => x.paidBy === "carrier" && !x.receiptReceived && !x.receiptWaived).map((x) => <option key={x.id} value={x.id}>{options.allFeeTypes.find((ft) => ft.id === x.feeTypeId)?.name ?? "?"}</option>)}</select></label>
                     <label>{t("reason")}<input name="reason" required /></label>
                   </ActionForm>
                 </div>

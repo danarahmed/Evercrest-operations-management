@@ -610,7 +610,7 @@
     "feeCarriedCompany": "تێچووی کۆمپانیا",
     "feeCarriedCarrier": "لە ناقل",
     "feeCarriedCustomer": "لەسەر کڕیار",
-    "feeActive": "بەکاردێت",
+    "feeActive": "بەکاردێت (لای ببە بۆ ئەوەی لەسەر گەشتەکان پیشان نەدرێت؛ ئەو گەشتانەی هەیانە دەیهێڵنەوە)",
     "feePerTripShort": "/ گەشت",
     "feePerTonShort": "/ تەن",
     "deductionTypesTitle": "جۆرەکانی لێبڕینی کۆمپانیا",

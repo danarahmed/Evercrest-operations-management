@@ -114,4 +114,14 @@ describe("fees on trips", () => {
     const fees5300 = await accountByCode("5300");
     expect(await balance(fees5300.id)).toBe(-50); // the visa taken back from the carrier (its payment comes with "Pay fees")
   });
+
+  it("a kind no longer in use is not added to new trips, but the trips that have it keep it", async () => {
+    const t = await trip({ fees: [{ feeTypeId: ids.customs }] });
+    await run(defineFeeType, { id: ids.customs, name: "Customs", defaultBasis: "per_trip", defaultAmount: "100", defaultCurrency: "USD", active: false });
+    expect((await line(t.id)).fees.map((f) => f.name)).toEqual(["Customs"]);
+    await run(saveTrip, { tripId: t.id, fees: [{ feeTypeId: ids.customs }] }); // unchanged: kept
+    expect((await line(t.id)).fees.map((f) => f.name)).toEqual(["Customs"]);
+    await expect(trip({ fees: [{ feeTypeId: ids.customs }] })).rejects.toThrow(/no longer in use/);
+    await run(defineFeeType, { id: ids.customs, name: "Customs", defaultBasis: "per_trip", defaultAmount: "100", defaultCurrency: "USD", active: true });
+  });
 });

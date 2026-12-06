@@ -336,3 +336,10 @@ describe("rule card and sheet import", () => {
     expect(await paid("H503")).toEqual([[cashUsd, "USD", "700.0000"]]);
   });
 });
+
+describe("the first draft's way of entering trips", () => {
+  it("is refused on a job with a rule card (it would bypass the job's unit)", async () => {
+    const { createTrip } = await import("@/domain/transport/trips");
+    await expect(run(createTrip, { jobId, newDriverName: "Old Way", truckPlate: "99 Z 99999" })).rejects.toThrow(/has a rule card/);
+  });
+});
